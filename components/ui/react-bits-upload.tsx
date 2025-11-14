@@ -24,26 +24,84 @@ export function ReactBitsUpload({
   const [file, setFile] = useState<File | null>(null)
   const [error, setError] = useState<string | null>(null)
   const fileInputRef = useRef<HTMLInputElement>(null)
+  const dropZoneRef = useRef<HTMLDivElement>(null)
+  const dragCounterRef = useRef(0)
 
-  const handleDrag = (e: React.DragEvent) => {
+  const handleDragEnter = (e: React.DragEvent) => {
     e.preventDefault()
     e.stopPropagation()
-    if (e.type === 'dragenter' || e.type === 'dragover') {
+    
+    // Check if dragging files - support both modern and legacy APIs
+    const hasFiles = e.dataTransfer.types 
+      ? (Array.from(e.dataTransfer.types).includes('Files') || Array.from(e.dataTransfer.types).some(type => type === 'application/x-moz-file'))
+      : true // Fallback: assume files if types not available
+    
+    if (!hasFiles) {
+      return
+    }
+    
+    dragCounterRef.current++
+    if (dragCounterRef.current === 1) {
       setDragActive(true)
-    } else if (e.type === 'dragleave') {
+    }
+  }
+
+  const handleDragLeave = (e: React.DragEvent) => {
+    e.preventDefault()
+    e.stopPropagation()
+    
+    dragCounterRef.current--
+    
+    // Only deactivate when counter reaches 0 (we've left the drop zone)
+    if (dragCounterRef.current <= 0) {
+      dragCounterRef.current = 0
       setDragActive(false)
+    }
+  }
+
+  const handleDragOver = (e: React.DragEvent) => {
+    e.preventDefault()
+    e.stopPropagation()
+    
+    // Always set dropEffect to allow drop
+    e.dataTransfer.dropEffect = 'copy'
+    
+    // Ensure drag active state is set
+    if (!dragActive) {
+      setDragActive(true)
     }
   }
 
   const handleDrop = (e: React.DragEvent) => {
     e.preventDefault()
     e.stopPropagation()
+    
+    dragCounterRef.current = 0
     setDragActive(false)
     setError(null)
 
-    if (e.dataTransfer.files && e.dataTransfer.files[0]) {
-      handleFile(e.dataTransfer.files[0])
+    // Get files from dataTransfer
+    const dataTransfer = e.dataTransfer
+    if (!dataTransfer) {
+      setError('Drop event error: no data transfer object')
+      return
     }
+
+    const files = dataTransfer.files
+    if (!files || files.length === 0) {
+      setError('No file was dropped. Please try again.')
+      return
+    }
+
+    // Process the first file
+    const droppedFile = files[0]
+    if (!droppedFile || !(droppedFile instanceof File)) {
+      setError('Invalid file object received')
+      return
+    }
+
+    // Process the file
+    handleFile(droppedFile)
   }
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -54,6 +112,13 @@ export function ReactBitsUpload({
 
   const handleFile = (selectedFile: File) => {
     setError(null)
+    
+    // Basic validation
+    if (!selectedFile || !selectedFile.name) {
+      setError('Invalid file selected')
+      setFile(null)
+      return
+    }
     
     // Validate file size
     const fileSizeMB = selectedFile.size / (1024 * 1024)
@@ -94,6 +159,7 @@ export function ReactBitsUpload({
       return
     }
 
+    // All validations passed - set the file
     setFile(selectedFile)
     setError(null)
   }
@@ -121,7 +187,8 @@ export function ReactBitsUpload({
 
   return (
     <div className={cn('space-y-4', className)}>
-      <motion.div
+      <div
+        ref={dropZoneRef}
         className={cn(
           'relative border-2 border-dashed rounded-xl p-12 text-center transition-all duration-300 cursor-pointer',
           dragActive
@@ -129,13 +196,11 @@ export function ReactBitsUpload({
             : 'border-gray-300 bg-white/50 hover:border-blue-400 hover:bg-blue-50/30',
           error && 'border-red-500 bg-red-50/50'
         )}
-        onDragEnter={handleDrag}
-        onDragLeave={handleDrag}
-        onDragOver={handleDrag}
+        onDragEnter={handleDragEnter}
+        onDragLeave={handleDragLeave}
+        onDragOver={handleDragOver}
         onDrop={handleDrop}
         onClick={handleBrowse}
-        whileHover={{ scale: 1.01 }}
-        whileTap={{ scale: 0.99 }}
       >
         <input
           ref={fileInputRef}
@@ -147,7 +212,7 @@ export function ReactBitsUpload({
 
         {/* Animated upload icon */}
         <motion.div
-          className="flex justify-center mb-4"
+          className="flex justify-center mb-4 pointer-events-none"
           animate={{
             y: dragActive ? [-8, 8, -8] : 0,
           }}
@@ -183,7 +248,7 @@ export function ReactBitsUpload({
         <motion.div
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
-          className="space-y-2"
+          className="space-y-2 pointer-events-none"
         >
           <h3 className="text-xl font-semibold text-gray-800">
             {dragActive ? 'Drop your file here' : 'Drag & drop your file'}
@@ -199,13 +264,13 @@ export function ReactBitsUpload({
         {/* Animated border effect when dragging */}
         {dragActive && (
           <motion.div
-            className="absolute inset-0 rounded-xl border-2 border-blue-500"
+            className="absolute inset-0 rounded-xl border-2 border-blue-500 pointer-events-none"
             initial={{ opacity: 0, scale: 0.8 }}
             animate={{ opacity: 0.5, scale: 1 }}
             exit={{ opacity: 0 }}
           />
         )}
-      </motion.div>
+      </div>
 
       {/* File preview */}
       <AnimatePresence>

@@ -9,7 +9,6 @@ const nextConfig = {
     domains: [],
   },
   // Performance optimizations
-  swcMinify: true,
   compress: true,
   poweredByHeader: false,
   reactStrictMode: true,
@@ -19,6 +18,8 @@ const nextConfig = {
       exclude: ['error', 'warn'],
     } : false,
   },
+  // Use webpack instead of Turbopack (for custom webpack config)
+  turbopack: {},
   // Optimize webpack
   webpack: (config, { isServer }) => {
     // Optimize bundle splitting

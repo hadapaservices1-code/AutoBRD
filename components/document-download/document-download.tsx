@@ -212,7 +212,7 @@ export function DocumentDownload({ sessionId }: DocumentDownloadProps) {
             <AnimatedText variant="p" className="text-green-800 font-medium">
               Documents Generated Successfully!
             </AnimatedText>
-            <AnimatedText variant="small" className="text-green-700">
+            <AnimatedText variant="span" className="text-green-700">
               You can download both documents or continue to make changes.
             </AnimatedText>
           </div>

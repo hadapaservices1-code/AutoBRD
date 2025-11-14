@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useCallback, useMemo } from 'react'
+import { useState, useCallback, useMemo, useEffect } from 'react'
 import { Wizard } from '@/components/wizard/wizard'
 import { DocumentUpload } from '@/components/document-upload/document-upload'
 import { QuestionForm } from '@/components/question-form/question-form'
@@ -20,6 +20,42 @@ export default function DashboardPage() {
   const [isLoading, setIsLoading] = useState(false)
   const [uploadSuccess, setUploadSuccess] = useState<string | null>(null)
   const [wizardStep, setWizardStep] = useState(0)
+  const [shouldAdvanceAfterUpload, setShouldAdvanceAfterUpload] = useState(false)
+  const [shouldAdvanceAfterResponses, setShouldAdvanceAfterResponses] = useState(false)
+  const [shouldAdvanceAfterExpectations, setShouldAdvanceAfterExpectations] = useState(false)
+
+  // Auto-advance after successful upload
+  useEffect(() => {
+    if (shouldAdvanceAfterUpload && analysis && wizardStep === 0) {
+      setShouldAdvanceAfterUpload(false)
+      const timer = setTimeout(() => {
+        setWizardStep(1)
+      }, 500)
+      return () => clearTimeout(timer)
+    }
+  }, [shouldAdvanceAfterUpload, analysis, wizardStep])
+
+  // Auto-advance after successful responses submission
+  useEffect(() => {
+    if (shouldAdvanceAfterResponses && wizardStep === 2) {
+      setShouldAdvanceAfterResponses(false)
+      const timer = setTimeout(() => {
+        setWizardStep(3)
+      }, 500)
+      return () => clearTimeout(timer)
+    }
+  }, [shouldAdvanceAfterResponses, wizardStep])
+
+  // Auto-advance after successful expectations save
+  useEffect(() => {
+    if (shouldAdvanceAfterExpectations && wizardStep === 3) {
+      setShouldAdvanceAfterExpectations(false)
+      const timer = setTimeout(() => {
+        setWizardStep(4)
+      }, 500)
+      return () => clearTimeout(timer)
+    }
+  }, [shouldAdvanceAfterExpectations, wizardStep])
 
   const handleUpload = useCallback(async (file: File) => {
     setIsLoading(true)
@@ -58,12 +94,16 @@ export default function DashboardPage() {
       // Show success message
       setUploadSuccess('BRD uploaded and analyzed successfully!')
       
+      // Trigger automatic step advancement
+      setShouldAdvanceAfterUpload(true)
+      
       // Auto-dismiss after 5 seconds
       setTimeout(() => {
         setUploadSuccess(null)
       }, 5000)
     } catch (error) {
       console.error('Upload error:', error)
+      setShouldAdvanceAfterUpload(false)
       const errorMessage = error instanceof Error ? error.message : 'Failed to upload BRD'
       
       // Provide more helpful message for quota errors
@@ -114,13 +154,14 @@ export default function DashboardPage() {
 
       const { brd, tdd } = await generateResponse.json()
       
-      // Automatically advance to download step (step 5, index 4)
-      setWizardStep(4)
-      
       // Show success message
       setUploadSuccess('Documents generated successfully!')
+      
+      // Trigger automatic step advancement
+      setShouldAdvanceAfterExpectations(true)
     } catch (error) {
       console.error('Error:', error)
+      setShouldAdvanceAfterExpectations(false)
       const errorMessage = error instanceof Error ? error.message : 'Failed to process'
       alert(`Error: ${errorMessage}`)
     } finally {
@@ -150,9 +191,11 @@ export default function DashboardPage() {
         throw new Error(errorData.error || 'Failed to save responses')
       }
 
-      // Responses saved successfully - don't generate yet, wait for expectations
+      // Responses saved successfully - trigger automatic step advancement
+      setShouldAdvanceAfterResponses(true)
     } catch (error) {
       console.error('Error:', error)
+      setShouldAdvanceAfterResponses(false)
       const errorMessage = error instanceof Error ? error.message : 'Failed to save responses'
       alert(`Failed to save responses: ${errorMessage}`)
     } finally {

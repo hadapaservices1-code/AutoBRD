@@ -113,14 +113,6 @@ export function Wizard({ steps, onComplete, currentStep: controlledStep, onStepC
                       ? 'bg-gradient-to-br from-emerald-600 to-emerald-700 text-white shadow-md border border-emerald-500/50'
                       : 'bg-slate-200 text-slate-500 border border-slate-300'
                   }`}
-                  animate={{
-                    scale: isActive ? [1, 1.1, 1] : 1,
-                  }}
-                  transition={{
-                    duration: 0.5,
-                    repeat: isActive ? Infinity : 0,
-                    repeatDelay: 1,
-                  }}
                   whileHover={{ scale: 1.1 }}
                   whileTap={{ scale: 0.95 }}
                 >
@@ -147,28 +139,26 @@ export function Wizard({ steps, onComplete, currentStep: controlledStep, onStepC
                     )}
                   </AnimatePresence>
 
-                  {/* Number for active/upcoming steps */}
+                  {/* Number for active/upcoming steps - static to prevent wobbling */}
                   {!isCompleted && (
-                    <motion.span
-                      animate={{ scale: isActive ? [1, 1.2, 1] : 1 }}
-                      transition={{ duration: 0.3 }}
-                    >
+                    <span className="relative z-10">
                       {index + 1}
-                    </motion.span>
+                    </span>
                   )}
 
-                  {/* Pulse animation for active step */}
+                  {/* Pulse animation for active step - smooth continuous loop */}
                   {isActive && (
                     <motion.div
                       className="absolute inset-0 rounded-full bg-indigo-500"
                       animate={{
-                        scale: [1, 1.4, 1.4],
-                        opacity: [0.4, 0, 0],
+                        scale: [1, 1.4, 1],
+                        opacity: [0.6, 0, 0.6],
                       }}
                       transition={{
                         duration: 2,
                         repeat: Infinity,
-                        ease: 'easeOut',
+                        ease: [0.4, 0, 0.6, 1],
+                        repeatType: 'loop',
                       }}
                     />
                   )}
@@ -182,7 +172,7 @@ export function Wizard({ steps, onComplete, currentStep: controlledStep, onStepC
                   }}
                 >
                   <AnimatedText
-                    variant="small"
+                    variant="span"
                     className="font-medium text-xs text-black"
                   >
                     {step.title}

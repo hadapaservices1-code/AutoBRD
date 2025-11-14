@@ -13,7 +13,7 @@ A comprehensive application for refining Business Requirements Documents (BRD) a
 
 ## Tech Stack
 
-- **Frontend**: Next.js 14, TypeScript, Tailwind CSS, React Hook Form
+- **Frontend**: Next.js 16, TypeScript, Tailwind CSS, React Hook Form
 - **Backend**: Supabase (PostgreSQL, Storage, Auth)
 - **AI**: OpenAI GPT-4
 - **Validation**: Zod
