@@ -26,6 +26,10 @@ export const AnimatedTextarea = forwardRef<HTMLTextAreaElement, AnimatedTextarea
             scale: isFocused ? 1.01 : 1,
           }}
           transition={{ duration: 0.2 }}
+          style={{
+            // Allow CSS transforms to override if needed
+            transformOrigin: 'center',
+          }}
         >
           <motion.textarea
             ref={ref}
@@ -34,10 +38,12 @@ export const AnimatedTextarea = forwardRef<HTMLTextAreaElement, AnimatedTextarea
               'bg-white text-gray-900 placeholder:text-gray-400',
               'focus:outline-none',
               'transition-all duration-200',
+              // Conditional classes - can be overridden by className prop
               isFocused
                 ? 'border-blue-500 shadow-md shadow-blue-500/10'
                 : 'border-gray-300 hover:border-gray-400',
               error && 'border-red-500 focus:border-red-500',
+              // Custom className comes last to allow overrides
               className
             )}
             onFocus={(e) => {

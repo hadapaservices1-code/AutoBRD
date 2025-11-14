@@ -165,6 +165,7 @@ export function ReactBitsUpload({
   }
 
   const handleSubmit = async () => {
+    console.log('ReactBitsUpload handleSubmit called, file:', file?.name)
     if (!file) {
       setError('Please select a file first')
       return
@@ -172,12 +173,14 @@ export function ReactBitsUpload({
 
     setError(null)
     try {
+      console.log('Calling onUpload with file:', file.name)
       await onUpload(file)
+      console.log('onUpload completed successfully')
       // Don't reset file here - let parent component handle success
     } catch (err) {
+      console.error('onUpload error:', err)
       const errorMessage = err instanceof Error ? err.message : 'Upload failed'
       setError(errorMessage)
-      console.error('Upload error:', err)
     }
   }
 
@@ -190,7 +193,7 @@ export function ReactBitsUpload({
       <div
         ref={dropZoneRef}
         className={cn(
-          'relative border-2 border-dashed rounded-xl p-12 text-center transition-all duration-300 cursor-pointer',
+          'relative border-2 border-dashed rounded-xl p-6 sm:p-8 md:p-12 text-center transition-all duration-300 cursor-pointer',
           dragActive
             ? 'border-blue-500 bg-blue-50/50 scale-[1.02]'
             : 'border-gray-300 bg-white/50 hover:border-blue-400 hover:bg-blue-50/30',

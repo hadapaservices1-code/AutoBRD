@@ -2,6 +2,10 @@ import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { BRDRepository } from '@/lib/repositories/brd-repository'
 
+// Set route config
+export const dynamic = 'force-dynamic'
+export const revalidate = 0
+
 export async function GET(
   request: NextRequest,
   { params }: { params: Promise<{ sessionId: string }> }
@@ -37,6 +41,11 @@ export async function GET(
       expectations,
       responses,
       generatedDocuments: generatedDocs,
+    }, {
+      headers: {
+        'Cache-Control': 'private, no-cache, no-store, must-revalidate',
+        'X-Content-Type-Options': 'nosniff',
+      },
     })
   } catch (error) {
     console.error('Get session error:', error)

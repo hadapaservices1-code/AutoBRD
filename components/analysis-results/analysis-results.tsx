@@ -84,12 +84,12 @@ export const AnalysisResults = memo(function AnalysisResults({ analysis }: Analy
       <motion.div
         initial={{ opacity: 0, y: -20 }}
         animate={{ opacity: 1, y: 0 }}
-        className="bg-gradient-to-r from-green-50 to-emerald-50 border border-green-200 rounded-lg p-4"
+        className="bg-gradient-to-r from-green-50 to-emerald-50 border border-green-200 rounded-lg p-3 sm:p-4"
       >
         <div className="flex items-center justify-between">
-          <div className="flex items-center">
+          <div className="flex items-center flex-1 min-w-0">
             <motion.svg
-              className="w-6 h-6 text-green-600 mr-2"
+              className="w-5 h-5 sm:w-6 sm:h-6 text-green-600 mr-2 flex-shrink-0"
               fill="none"
               stroke="currentColor"
               viewBox="0 0 24 24"
@@ -103,11 +103,11 @@ export const AnalysisResults = memo(function AnalysisResults({ analysis }: Analy
                 d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
               />
             </motion.svg>
-            <div>
-              <AnimatedText variant="h3" className="text-black text-lg">
+            <div className="min-w-0 flex-1">
+              <AnimatedText variant="h3" className="text-black text-base sm:text-lg">
                 Enterprise BRD Analysis Complete
               </AnimatedText>
-              <p className="mt-1 text-gray-700 text-sm">
+              <p className="mt-1 text-gray-700 text-xs sm:text-sm">
                 Comprehensive analysis with {analysis.requirements.length} requirements
                 {analysis.consistency_issues.length > 0 && `, ${analysis.consistency_issues.length} issues`}
                 {analysis.stakeholders && analysis.stakeholders.length > 0 && `, ${analysis.stakeholders.length} stakeholders`}
@@ -120,7 +120,7 @@ export const AnalysisResults = memo(function AnalysisResults({ analysis }: Analy
 
       {/* Tabs */}
       <div className="border-b border-gray-200">
-        <nav className="flex space-x-1 overflow-x-auto" aria-label="Tabs">
+        <nav className="flex space-x-1 overflow-x-auto pb-1 scrollbar-hide" aria-label="Tabs">
           {tabs.map((tab) => {
             if (tab.count === 0 || (tab.count === undefined && tab.id !== 'overview' && tab.id !== 'resources')) return null
             return (
@@ -128,7 +128,7 @@ export const AnalysisResults = memo(function AnalysisResults({ analysis }: Analy
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id)}
                 className={`
-                  px-4 py-2 text-sm font-medium rounded-t-lg transition-colors
+                  px-2 sm:px-4 py-2 text-xs sm:text-sm font-medium rounded-t-lg transition-colors whitespace-nowrap flex-shrink-0
                   ${activeTab === tab.id
                     ? 'bg-blue-600 text-white'
                     : 'text-gray-600 hover:text-gray-900 hover:bg-gray-100'
@@ -137,7 +137,7 @@ export const AnalysisResults = memo(function AnalysisResults({ analysis }: Analy
               >
                 {tab.label}
                 {tab.count !== undefined && (
-                  <span className={`ml-2 px-2 py-0.5 rounded text-xs ${
+                  <span className={`ml-1 sm:ml-2 px-1.5 sm:px-2 py-0.5 rounded text-[10px] sm:text-xs ${
                     activeTab === tab.id ? 'bg-blue-500' : 'bg-gray-200'
                   }`}>
                     {tab.count}
@@ -162,8 +162,8 @@ export const AnalysisResults = memo(function AnalysisResults({ analysis }: Analy
           {activeTab === 'overview' && (
             <div className="space-y-4">
               <AnimatedCard>
-                <h3 className="text-xl font-bold mb-4 text-gray-900">Analysis Summary</h3>
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <h3 className="text-lg sm:text-xl font-bold mb-4 text-gray-900">Analysis Summary</h3>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
                   <div className="bg-blue-50 p-4 rounded-lg">
                     <div className="text-2xl font-bold text-blue-600">{analysis.requirements.length}</div>
                     <div className="text-sm text-gray-600">Requirements</div>

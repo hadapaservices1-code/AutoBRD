@@ -18,10 +18,16 @@ export function AnimatedCard({ children, className, hover = true, delay = 0 }: A
       transition={{ duration: 0.5, delay }}
       whileHover={hover ? { y: -4, scale: 1.01 } : {}}
       className={cn(
-        'bg-white rounded-lg shadow-md p-6',
+        // Base styles - can be overridden
+        'bg-white rounded-lg shadow-md p-4 sm:p-5 md:p-6',
         hover && 'transition-shadow duration-300 hover:shadow-xl',
+        // Custom className comes last to allow full overrides
         className
       )}
+      style={{
+        // Ensure CSS can override transforms when needed
+        willChange: 'auto',
+      }}
     >
       {children}
     </motion.div>

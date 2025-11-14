@@ -127,16 +127,17 @@ export function DocumentDownload({ sessionId }: DocumentDownloadProps) {
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.1 }}
         >
-          <div className="flex justify-between items-center mb-2">
-            <AnimatedText variant="h3" className="text-black text-base">
+          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 sm:gap-4 mb-2">
+            <AnimatedText variant="h3" className="text-black text-sm sm:text-base">
               Completed BRD
             </AnimatedText>
             <AnimatedButton
               onClick={() => downloadMarkdown(brd, 'completed-brd.md')}
               variant="gradient"
+              className="w-full sm:w-auto"
             >
               <motion.span
-                className="flex items-center gap-2"
+                className="flex items-center justify-center gap-2"
                 whileHover={{ scale: 1.05 }}
               >
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -162,16 +163,17 @@ export function DocumentDownload({ sessionId }: DocumentDownloadProps) {
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.2 }}
         >
-          <div className="flex justify-between items-center mb-2">
-            <AnimatedText variant="h3" className="text-black text-base">
+          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 sm:gap-4 mb-2">
+            <AnimatedText variant="h3" className="text-black text-sm sm:text-base">
               Technical Design Document (TDD)
             </AnimatedText>
             <AnimatedButton
               onClick={() => downloadMarkdown(tdd, 'tdd.md')}
               variant="gradient"
+              className="w-full sm:w-auto"
             >
               <motion.span
-                className="flex items-center gap-2"
+                className="flex items-center justify-center gap-2"
                 whileHover={{ scale: 1.05 }}
               >
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">

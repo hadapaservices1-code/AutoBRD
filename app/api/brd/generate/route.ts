@@ -3,6 +3,10 @@ import { createClient } from '@/lib/supabase/server'
 import { BRDRepository } from '@/lib/repositories/brd-repository'
 import { DocumentService } from '@/lib/services/document-service'
 
+// Set route config for timeout (document generation can take time)
+export const maxDuration = 300 // 5 minutes
+export const dynamic = 'force-dynamic'
+
 export async function POST(request: NextRequest) {
   try {
     const supabase = await createClient()
@@ -50,12 +54,22 @@ export async function POST(request: NextRequest) {
       expectations.expectations
     )
 
-    return NextResponse.json({ brd, tdd })
+    return NextResponse.json({ brd, tdd }, {
+      headers: {
+        'Cache-Control': 'no-store, no-cache, must-revalidate',
+        'X-Content-Type-Options': 'nosniff',
+      },
+    })
   } catch (error) {
     console.error('Generation error:', error)
     return NextResponse.json(
       { error: error instanceof Error ? error.message : 'Failed to generate documents' },
-      { status: 500 }
+      { 
+        status: 500,
+        headers: {
+          'Cache-Control': 'no-store',
+        },
+      }
     )
   }
 }

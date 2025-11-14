@@ -14,10 +14,14 @@ const nextConfig = {
   reactStrictMode: true,
   // Optimize bundle size
   compiler: {
-    removeConsole: process.env.NODE_ENV === 'production' ? {
-      exclude: ['error', 'warn'],
-    } : false,
+    // Temporarily disable console removal for debugging
+    removeConsole: false,
+    // removeConsole: process.env.NODE_ENV === 'production' ? {
+    //   exclude: ['error', 'warn'],
+    // } : false,
   },
+  // Note: Network optimizations are handled at the HTTP client level
+  // (Supabase, OpenAI clients handle their own connection pooling)
   // Use webpack instead of Turbopack (for custom webpack config)
   turbopack: {},
   // Optimize webpack
@@ -50,6 +54,12 @@ const nextConfig = {
           },
         },
       }
+    }
+    // Optimize memory usage
+    config.optimization = {
+      ...config.optimization,
+      usedExports: true,
+      sideEffects: false,
     }
     return config
   },

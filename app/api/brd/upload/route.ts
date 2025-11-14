@@ -4,6 +4,10 @@ import { BRDService } from '@/lib/services/brd-service'
 import { BRDRepository } from '@/lib/repositories/brd-repository'
 import { fileUploadSchema } from '@/lib/validators/brd-schemas'
 
+// Set route config for timeout
+export const maxDuration = 300 // 5 minutes for file upload and analysis
+export const dynamic = 'force-dynamic'
+
 export async function POST(request: NextRequest) {
   try {
     const supabase = await createClient()
@@ -42,6 +46,11 @@ export async function POST(request: NextRequest) {
       sessionId: session.id,
       documentId,
       analysis,
+    }, {
+      headers: {
+        'Cache-Control': 'no-store, no-cache, must-revalidate',
+        'X-Content-Type-Options': 'nosniff',
+      },
     })
   } catch (error) {
     console.error('Upload error:', error)

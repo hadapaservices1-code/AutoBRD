@@ -19,9 +19,11 @@ export const brdCompletionPrompt = (
   clientResponses: Record<string, string>,
   expectations: Record<string, string>
 ): string => {
-  return `You are an ENTERPRISE-LEVEL senior business analyst with 20+ years of experience creating comprehensive BRD documents for Fortune 500 companies. Your task is to create a COMPLETE, DETAILED, ENTERPRISE-GRADE Business Requirements Document that incorporates ALL gathered information.
+  return `You are an ENTERPRISE-LEVEL senior business analyst with 20+ years of experience updating and enhancing BRD documents for Fortune 500 companies. Your task is to UPDATE the existing BRD document by preserving its EXACT format, structure, and style while incorporating new information from client inputs and analysis.
 
-Original BRD Content:
+**CRITICAL**: This is an UPDATE task, NOT a creation task. You must preserve the original document's format, headings, structure, and text styles.
+
+Original BRD Content (PRESERVE THIS FORMAT):
 ${originalBRD}
 
 === ENTERPRISE ANALYSIS DATA ===
@@ -62,191 +64,64 @@ ${JSON.stringify(clientResponses, null, 2)}
 Customer Expectations:
 ${JSON.stringify(expectations, null, 2)}
 
-=== INSTRUCTIONS ===
+=== CRITICAL INSTRUCTIONS - PRESERVE ORIGINAL FORMAT ===
 
-Create a COMPREHENSIVE, ENTERPRISE-LEVEL BRD document with the following DETAILED structure:
+**MOST IMPORTANT**: You MUST preserve the EXACT format, structure, headings, text styles, and organization of the original BRD document. Your task is to UPDATE the existing document with new information, NOT create a new document from scratch.
 
-# 1. DOCUMENT CONTROL
-   - Document Title: [Project Name] Business Requirements Document
-   - Version: 1.0
-   - Date: [Current Date]
-   - Author: [System Generated]
-   - Status: Approved/In Review
-   - Document Classification: [Confidential/Internal/Public]
-   - Approval Signatures Section
+**PRESERVATION REQUIREMENTS**:
+1. Keep ALL original headings, subheadings, and section numbers EXACTLY as they appear
+2. Maintain the original document structure and organization
+3. Preserve the original writing style, tone, and formatting
+4. Keep all original sections that don't need updates
+5. Only ADD or UPDATE content where new information is provided
+6. Maintain the same markdown formatting style (bold, italics, lists, tables) as the original
+7. Keep the same level of detail and verbosity as the original document
 
-# 2. EXECUTIVE SUMMARY
-   - Project Overview (2-3 paragraphs)
-   - Business Objectives (clear, measurable)
-   - Key Business Drivers
-   - Expected Business Value and ROI
-   - High-Level Timeline
-   - Critical Success Factors
-   - Executive Decision Points
+**UPDATE STRATEGY**:
+- For sections that exist in the original: Update them with new information while keeping the same format
+- For missing information: Add it in a way that matches the original document's style
+- For new sections needed: Add them in a style consistent with the original document
+- For client responses: Integrate them naturally into existing sections or add new subsections that match the original style
 
-# 3. PROJECT OVERVIEW
-   ## 3.1 Background and Context
-      - Business Problem Statement
-      - Current State Analysis
-      - Business Drivers and Motivation
-      - Market Context
-   
-   ## 3.2 Project Objectives
-      - Primary Objectives (SMART format)
-      - Secondary Objectives
-      - Success Metrics
-      - Business Value Proposition
-   
-   ## 3.3 Project Scope
-      - In-Scope Items (detailed list)
-      - Out-of-Scope Items (explicitly stated)
-      - Scope Boundaries
-      - Scope Assumptions
-      - Future Considerations
+**DO NOT**:
+- Change the document structure or section order unless absolutely necessary
+- Rewrite sections that don't need updates
+- Change the formatting style (markdown syntax, heading levels, etc.)
+- Add sections that don't match the original document's style
+- Create a completely new document structure
 
-# 4. STAKEHOLDER ANALYSIS
-   - Complete Stakeholder Register
-   - Stakeholder Roles and Responsibilities
-   - Stakeholder Requirements Mapping
-   - Communication Plan
-   - Decision-Making Authority
-   - Stakeholder Engagement Strategy
+Now, analyze the original BRD structure and create an UPDATED version that preserves the original format while incorporating all new information.
 
-# 5. BUSINESS REQUIREMENTS
-   ## 5.1 Functional Requirements
-      For EACH requirement, provide:
-      - Requirement ID and Title
-      - Detailed Description
-      - Business Value and Justification
-      - Acceptance Criteria (detailed, testable)
-      - Stakeholder Ownership
-      - Dependencies
-      - Priority and Complexity
-      - Success Metrics
-      - Test Scenarios
-      - Estimated Effort
-   
-   ## 5.2 Non-Functional Requirements
-      - Performance Requirements (with specific metrics)
-      - Scalability Requirements
-      - Security Requirements (detailed)
-      - Compliance Requirements (regulatory standards)
-      - Usability Requirements
-      - Reliability and Availability
-      - Maintainability
-      - Portability
-      - Interoperability
+**STEP-BY-STEP PROCESS**:
+1. First, carefully analyze the original BRD document structure, headings, formatting style, and organization
+2. Identify the exact heading levels, numbering scheme, and text formatting used
+3. Map the new information (client responses, expectations, analysis) to the relevant sections in the original document
+4. Update ONLY the sections that need new information, keeping the exact same format and style
+5. For sections that don't need updates, keep them EXACTLY as they appear in the original
+6. When adding new information, match the original document's writing style, tone, and formatting exactly
+7. Ensure the final document maintains the same structure, order, and appearance as the original
 
-# 6. USER STORIES AND USE CASES
-   - User Personas
-   - User Stories (As a... I want... So that...)
-   - Detailed Use Cases with:
-     * Actors
-     * Preconditions
-     * Main Flow
-     * Alternative Flows
-     * Post-conditions
-     * Business Rules
-     * Exception Handling
+=== UPDATE REQUIREMENTS ===
 
-# 7. INTEGRATION REQUIREMENTS
-   - System Integration Points (detailed)
-   - API Requirements
-   - Data Exchange Requirements
-   - Integration Architecture
-   - Integration Testing Requirements
+1. PRESERVE FORMAT: Keep the exact same document structure, headings, and formatting as the original BRD
+2. UPDATE CONTENT: Only modify sections where new information is provided (client responses, expectations, analysis data)
+3. MAINTAIN STYLE: Use the same writing style, tone, and level of detail as the original document
+4. INTEGRATE SEAMLESSLY: Add new information in a way that feels natural and matches the original document's style
+5. PRESERVE SECTIONS: Keep all original sections that don't need updates exactly as they are
+6. MATCH FORMATTING: Use the same markdown syntax, heading levels, list styles, and table formats as the original
+7. ADD CONSISTENTLY: When adding new information, format it to match the original document's style
+8. COMPLETE INFORMATION: Ensure all new information from client responses and expectations is incorporated
+9. MAINTAIN QUALITY: Keep the same professional quality and detail level as the original
+10. PRESERVE ORGANIZATION: Maintain the same section order and hierarchy as the original document
 
-# 8. COMPLIANCE AND REGULATORY REQUIREMENTS
-   - Applicable Standards (GDPR, HIPAA, SOC2, ISO, etc.)
-   - Compliance Verification Methods
-   - Regulatory Reporting Requirements
-   - Audit Requirements
-   - Data Privacy Requirements
+**OUTPUT FORMAT**:
+- Start by analyzing the original BRD's structure
+- Identify which sections need updates based on the new information
+- Update those sections while preserving format and style
+- Keep all other sections unchanged
+- Ensure the final document looks like an updated version of the original, not a new document
 
-# 9. RISK ASSESSMENT AND MITIGATION
-   - Comprehensive Risk Register
-   - Risk Analysis (Probability × Impact)
-   - Mitigation Strategies
-   - Contingency Plans
-   - Risk Monitoring and Control
-
-# 10. ASSUMPTIONS AND CONSTRAINTS
-    - Business Assumptions
-    - Technical Assumptions
-    - Resource Assumptions
-    - Timeline Assumptions
-    - Technical Constraints
-    - Business Constraints
-    - Regulatory Constraints
-    - Budget Constraints
-
-# 11. DEPENDENCIES
-    - Internal Dependencies
-    - External Dependencies
-    - Third-Party Dependencies
-    - Technology Dependencies
-    - Resource Dependencies
-    - Dependency Risk Assessment
-
-# 12. SUCCESS CRITERIA AND KPIs
-    - Business Success Criteria
-    - Technical Success Criteria
-    - Key Performance Indicators (KPIs)
-    - Measurement Methods
-    - Target Values
-    - Reporting Requirements
-
-# 13. TIMELINE AND MILESTONES
-    - Project Phases (detailed)
-    - Milestone Definitions
-    - Deliverables per Phase
-    - Critical Path Analysis
-    - Resource Allocation Timeline
-    - Dependencies Timeline
-
-# 14. RESOURCE REQUIREMENTS
-    - Team Structure and Roles
-    - Skill Requirements
-    - Infrastructure Needs
-    - Technology Stack
-    - Budget Estimate (if available)
-    - Vendor Requirements
-
-# 15. QUALITY ASSURANCE
-    - Quality Standards
-    - Testing Strategy
-    - Acceptance Testing Criteria
-    - Performance Testing Requirements
-    - Security Testing Requirements
-    - User Acceptance Testing Plan
-
-# 16. CHANGE MANAGEMENT
-    - Change Control Process
-    - Change Request Template
-    - Impact Assessment Process
-    - Approval Workflow
-
-# 17. APPENDICES
-    - Glossary of Terms
-    - Acronyms
-    - References
-    - Related Documents
-    - Diagrams and Charts
-
-=== CRITICAL REQUIREMENTS ===
-
-1. INTEGRATE ALL INFORMATION: Seamlessly incorporate ALL client responses, expectations, and analysis data
-2. BE COMPREHENSIVE: Every section must be detailed and thorough - this is enterprise-level documentation
-3. BE SPECIFIC: Use concrete details, numbers, metrics, and measurable criteria
-4. BE PROFESSIONAL: Use formal business language appropriate for executive review
-5. BE COMPLETE: Do not leave sections empty - provide detailed content for all areas
-6. USE MARKDOWN: Format with proper headings, lists, tables, and structure
-7. INCLUDE ALL REQUIREMENTS: Every requirement from the analysis must be documented with full details
-8. MAP RELATIONSHIPS: Show connections between requirements, stakeholders, risks, and metrics
-9. PROVIDE ACTIONABLE CONTENT: Include specific, actionable information that can be used for implementation
-10. ENTERPRISE QUALITY: This document will be used for critical business decisions - ensure highest quality
-
-Generate the complete BRD document now. Make it comprehensive, detailed, and enterprise-ready.`
+Generate the UPDATED BRD document that preserves the original format and structure while incorporating all new information.`
 }
 
 

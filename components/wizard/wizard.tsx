@@ -31,10 +31,15 @@ export function Wizard({ steps, onComplete, currentStep: controlledStep, onStepC
   }, [controlledStep])
   
   const setCurrentStep = (step: number) => {
+    // Clamp step to valid range
+    const clampedStep = Math.max(0, Math.min(step, steps.length - 1))
+    
     if (onStepChange) {
-      onStepChange(step)
+      // If controlled, notify parent
+      onStepChange(clampedStep)
     } else {
-      setInternalStep(step)
+      // If uncontrolled, update internal state
+      setInternalStep(clampedStep)
     }
   }
 
@@ -56,11 +61,43 @@ export function Wizard({ steps, onComplete, currentStep: controlledStep, onStepC
     return ((currentStep + 1) / steps.length) * 100
   }, [currentStep, steps.length])
 
+  // Calculate line width to reach center of current step's circle
+  // With justify-between, steps are distributed: first at left, last at right
+  // Each circle is 40px (w-10), so center is 20px from each edge
+  // Framer Motion doesn't handle calc() well, so we calculate as a percentage
+  const lineWidth = useMemo(() => {
+    if (steps.length <= 1) {
+      return '0%'
+    }
+    
+    if (currentStep === 0) {
+      return '0%'
+    }
+    
+    // Calculate the percentage position where the current step's circle center is located
+    // With justify-between: step 0 at 0%, step (n-1) at 100%
+    // For step i, its position is at: (i / (n-1)) * 100%
+    // The circles are centered on their flex items, so the center aligns with the percentage
+    const stepPosition = (currentStep / (steps.length - 1)) * 100
+    
+    // For the last step, we want to extend fully to the right edge
+    if (currentStep === steps.length - 1) {
+      return '100%'
+    }
+    
+    // For intermediate steps, the line should reach the center of the current step's circle
+    // With justify-between, circles are evenly distributed, and their centers align with the percentage
+    // However, the first circle's left edge starts at 0%, so we need a small offset for the first step
+    // For subsequent steps, the percentage calculation should be accurate
+    // Use the stepPosition directly - it represents where the circle center should be
+    return `${stepPosition}%`
+  }, [currentStep, steps.length])
+
   return (
-    <div className="w-full max-w-4xl mx-auto p-4">
+    <div className="w-full max-w-4xl mx-auto p-2 sm:p-4">
       {/* React Bits Style Progress Header */}
       <div className="mb-4">
-        <AnimatedText variant="h3" className="text-center mb-3 text-black text-lg">
+        <AnimatedText variant="h3" className="text-center mb-3 text-black text-base sm:text-lg">
           Step {currentStep + 1} of {steps.length}
         </AnimatedText>
         
@@ -87,14 +124,18 @@ export function Wizard({ steps, onComplete, currentStep: controlledStep, onStepC
         </div>
 
         {/* Step Indicators */}
-        <div className="flex items-center justify-between relative">
+        <div className="flex items-center justify-between relative px-1 sm:px-0">
           {/* Background connector line */}
-          <div className="absolute top-5 left-0 right-0 h-0.5 bg-slate-200 -z-0" />
+          <div className="absolute top-4 sm:top-5 left-0 right-0 h-0.5 bg-slate-200 -z-0" />
           <motion.div
-            className="absolute top-5 left-0 h-0.5 bg-gradient-to-r from-indigo-600 to-blue-600 -z-0"
-            initial={{ width: 0 }}
-            animate={{ width: `${(currentStep / (steps.length - 1)) * 100}%` }}
+            className="absolute top-4 sm:top-5 left-0 h-0.5 bg-gradient-to-r from-indigo-600 to-blue-600 -z-0"
+            initial={{ width: '0%' }}
+            animate={{ width: lineWidth }}
             transition={{ duration: 0.5, ease: 'easeOut' }}
+            style={{
+              // Ensure the line doesn't exceed container width
+              maxWidth: '100%',
+            }}
           />
 
           {steps.map((step, index) => {
@@ -103,10 +144,10 @@ export function Wizard({ steps, onComplete, currentStep: controlledStep, onStepC
             const isUpcoming = index > currentStep
 
             return (
-              <div key={step.id} className="flex flex-col items-center flex-1 relative z-10">
+              <div key={step.id} className="flex flex-col items-center flex-1 relative z-10 min-w-0">
                 {/* Step Circle */}
                 <motion.div
-                  className={`relative w-10 h-10 rounded-full flex items-center justify-center font-bold text-xs transition-all duration-300 ${
+                  className={`relative w-8 h-8 sm:w-10 sm:h-10 rounded-full flex items-center justify-center font-bold text-[10px] sm:text-xs transition-all duration-300 ${
                     isActive
                       ? 'bg-gradient-to-br from-indigo-600 to-blue-700 text-white shadow-lg shadow-indigo-500/40 border border-indigo-500/50'
                       : isCompleted
@@ -120,7 +161,7 @@ export function Wizard({ steps, onComplete, currentStep: controlledStep, onStepC
                   <AnimatePresence>
                     {isCompleted && (
                       <motion.svg
-                        className="w-6 h-6"
+                        className="w-5 h-5 sm:w-6 sm:h-6"
                         fill="none"
                         stroke="currentColor"
                         viewBox="0 0 24 24"
@@ -166,14 +207,14 @@ export function Wizard({ steps, onComplete, currentStep: controlledStep, onStepC
 
                 {/* Step Title */}
                 <motion.div
-                  className="mt-2 text-center"
+                  className="mt-1 sm:mt-2 text-center"
                   animate={{
                     opacity: isActive || isCompleted ? 1 : 0.6,
                   }}
                 >
                   <AnimatedText
                     variant="span"
-                    className="font-medium text-xs text-black"
+                    className="font-medium text-[10px] sm:text-xs text-black leading-tight px-0.5"
                   >
                     {step.title}
                   </AnimatedText>
@@ -210,7 +251,7 @@ export function Wizard({ steps, onComplete, currentStep: controlledStep, onStepC
 
       {/* Navigation Buttons with React Bits Style */}
       <motion.div 
-        className="flex justify-between items-center gap-3 mt-4"
+        className="flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-2 sm:gap-3 mt-4"
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.3 }}
@@ -219,20 +260,21 @@ export function Wizard({ steps, onComplete, currentStep: controlledStep, onStepC
           onClick={previous}
           disabled={currentStep === 0}
           variant="outline"
-          className="min-w-[120px]"
+          className="w-full sm:min-w-[120px] sm:w-auto order-2 sm:order-1"
         >
           <motion.span
-            className="flex items-center gap-2"
+            className="flex items-center justify-center gap-2"
             whileHover={{ x: -2 }}
           >
             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
             </svg>
-            Previous
+            <span className="hidden sm:inline">Previous</span>
+            <span className="sm:hidden">Prev</span>
           </motion.span>
         </AnimatedButton>
 
-        <div className="flex-1 flex justify-center">
+        <div className="flex-1 flex justify-center order-1 sm:order-2">
           <div className="flex gap-1">
             {steps.map((_, index) => (
               <motion.div
@@ -257,10 +299,10 @@ export function Wizard({ steps, onComplete, currentStep: controlledStep, onStepC
           onClick={next}
           disabled={currentStep === steps.length - 1}
           variant="gradient"
-          className="min-w-[120px]"
+          className="w-full sm:min-w-[120px] sm:w-auto order-3"
         >
           <motion.span
-            className="flex items-center gap-2"
+            className="flex items-center justify-center gap-2"
             whileHover={{ x: 2 }}
           >
             {currentStep === steps.length - 1 ? 'Complete' : 'Next'}

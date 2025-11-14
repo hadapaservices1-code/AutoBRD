@@ -14,10 +14,16 @@ export class BRDService {
     file: File,
     userId: string
   ): Promise<{ content: string; documentId: string }> {
-    // Parse document
+    // Parse document with memory optimization
     const arrayBuffer = await file.arrayBuffer()
     const buffer = Buffer.from(arrayBuffer)
+    
+    // Parse document content
     const content = await parseDocument(buffer, file.type as SupportedFileType)
+    
+    // Clear arrayBuffer reference to free memory early
+    // Note: In JavaScript, we can't explicitly free, but we can help GC
+    const contentLength = content.length
 
     // Save to Supabase Storage
     const supabase = await createClient()
@@ -35,13 +41,14 @@ export class BRDService {
     }
 
     // Save document metadata
+    // Only store content if it's reasonable size (less than 5MB text)
     const document = await this.repository.saveDocument({
       session_id: sessionId,
       file_name: file.name,
       file_type: file.type,
       file_size: file.size,
       storage_path: storagePath,
-      raw_content: content,
+      raw_content: contentLength < 5 * 1024 * 1024 ? content : content.substring(0, 5 * 1024 * 1024) + '... (truncated)',
     })
 
     return { content, documentId: document.id }

@@ -20,44 +20,26 @@ export default function DashboardPage() {
   const [isLoading, setIsLoading] = useState(false)
   const [uploadSuccess, setUploadSuccess] = useState<string | null>(null)
   const [wizardStep, setWizardStep] = useState(0)
-  const [shouldAdvanceAfterUpload, setShouldAdvanceAfterUpload] = useState(false)
-  const [shouldAdvanceAfterResponses, setShouldAdvanceAfterResponses] = useState(false)
-  const [shouldAdvanceAfterExpectations, setShouldAdvanceAfterExpectations] = useState(false)
-
-  // Auto-advance after successful upload
+  
+  // Log wizard step changes
   useEffect(() => {
-    if (shouldAdvanceAfterUpload && analysis && wizardStep === 0) {
-      setShouldAdvanceAfterUpload(false)
-      const timer = setTimeout(() => {
-        setWizardStep(1)
-      }, 500)
-      return () => clearTimeout(timer)
-    }
-  }, [shouldAdvanceAfterUpload, analysis, wizardStep])
-
-  // Auto-advance after successful responses submission
+    console.log('DashboardPage: Wizard step changed to:', wizardStep)
+  }, [wizardStep])
+  
   useEffect(() => {
-    if (shouldAdvanceAfterResponses && wizardStep === 2) {
-      setShouldAdvanceAfterResponses(false)
-      const timer = setTimeout(() => {
-        setWizardStep(3)
-      }, 500)
-      return () => clearTimeout(timer)
+    console.log('DashboardPage: Component mounted/updated')
+    // Also test with alert to verify code is running
+    if (typeof window !== 'undefined') {
+      console.log('Window object available, console should work')
     }
-  }, [shouldAdvanceAfterResponses, wizardStep])
-
-  // Auto-advance after successful expectations save
-  useEffect(() => {
-    if (shouldAdvanceAfterExpectations && wizardStep === 3) {
-      setShouldAdvanceAfterExpectations(false)
-      const timer = setTimeout(() => {
-        setWizardStep(4)
-      }, 500)
-      return () => clearTimeout(timer)
-    }
-  }, [shouldAdvanceAfterExpectations, wizardStep])
+  })
 
   const handleUpload = useCallback(async (file: File) => {
+    // Force console output - multiple methods
+    console.log('=== handleUpload START ===')
+    console.log('handleUpload called with file:', file.name)
+    console.warn('Upload handler triggered') // Warning level might show
+    console.error('Upload handler triggered (error level)') // Error level definitely shows
     setIsLoading(true)
     setUploadSuccess(null) // Clear any previous success message
     try {
@@ -83,6 +65,7 @@ export default function DashboardPage() {
       }
 
       const data = await response.json()
+      console.log('Upload response received:', { sessionId: data.sessionId, hasAnalysis: !!data.analysis })
       
       if (!data.sessionId || !data.analysis) {
         throw new Error('Invalid response from server')
@@ -91,11 +74,17 @@ export default function DashboardPage() {
       setSessionId(data.sessionId)
       setAnalysis(data.analysis)
       
+      console.log('State updated, setting success message and scheduling advance')
+      
       // Show success message
       setUploadSuccess('BRD uploaded and analyzed successfully!')
       
-      // Trigger automatic step advancement
-      setShouldAdvanceAfterUpload(true)
+      // Auto-advance to step 1 immediately
+      console.log('Auto-advancing to step 1 immediately')
+      setWizardStep((prev) => {
+        console.log('setWizardStep callback - prev:', prev, 'setting to:', 1)
+        return 1
+      })
       
       // Auto-dismiss after 5 seconds
       setTimeout(() => {
@@ -103,7 +92,6 @@ export default function DashboardPage() {
       }, 5000)
     } catch (error) {
       console.error('Upload error:', error)
-      setShouldAdvanceAfterUpload(false)
       const errorMessage = error instanceof Error ? error.message : 'Failed to upload BRD'
       
       // Provide more helpful message for quota errors
@@ -125,7 +113,11 @@ export default function DashboardPage() {
   }, [])
 
   const handleExpectationsSubmit = useCallback(async () => {
-    if (!sessionId) return
+    console.log('handleExpectationsSubmit called')
+    if (!sessionId) {
+      console.log('No sessionId, returning early')
+      return
+    }
 
     setIsLoading(true)
     try {
@@ -153,15 +145,24 @@ export default function DashboardPage() {
       }
 
       const { brd, tdd } = await generateResponse.json()
+      console.log('Documents generated successfully, setting success message and scheduling advance')
       
       // Show success message
-      setUploadSuccess('Documents generated successfully!')
+      setUploadSuccess('Response saved successfully!')
       
-      // Trigger automatic step advancement
-      setShouldAdvanceAfterExpectations(true)
+      // Auto-advance to step 4 immediately
+      console.log('Auto-advancing to step 4 immediately')
+      setWizardStep((prev) => {
+        console.log('setWizardStep callback - prev:', prev, 'setting to:', 4)
+        return 4
+      })
+      
+      // Auto-dismiss after 5 seconds
+      setTimeout(() => {
+        setUploadSuccess(null)
+      }, 5000)
     } catch (error) {
       console.error('Error:', error)
-      setShouldAdvanceAfterExpectations(false)
       const errorMessage = error instanceof Error ? error.message : 'Failed to process'
       alert(`Error: ${errorMessage}`)
     } finally {
@@ -170,7 +171,11 @@ export default function DashboardPage() {
   }, [sessionId, expectations])
 
   const handleResponsesSubmit = useCallback(async (responses: Record<string, string>) => {
-    if (!sessionId) return
+    console.log('handleResponsesSubmit called with responses:', Object.keys(responses).length, 'responses')
+    if (!sessionId) {
+      console.log('No sessionId, returning early')
+      return
+    }
 
     setIsLoading(true)
     try {
@@ -191,11 +196,24 @@ export default function DashboardPage() {
         throw new Error(errorData.error || 'Failed to save responses')
       }
 
-      // Responses saved successfully - trigger automatic step advancement
-      setShouldAdvanceAfterResponses(true)
+      console.log('Responses saved successfully, setting success message and scheduling advance')
+      
+      // Show success message
+      setUploadSuccess('Response saved successfully!')
+      
+      // Auto-advance to step 3 immediately
+      console.log('Auto-advancing to step 3 immediately')
+      setWizardStep((prev) => {
+        console.log('setWizardStep callback - prev:', prev, 'setting to:', 3)
+        return 3
+      })
+      
+      // Auto-dismiss after 5 seconds
+      setTimeout(() => {
+        setUploadSuccess(null)
+      }, 5000)
     } catch (error) {
       console.error('Error:', error)
-      setShouldAdvanceAfterResponses(false)
       const errorMessage = error instanceof Error ? error.message : 'Failed to save responses'
       alert(`Failed to save responses: ${errorMessage}`)
     } finally {
@@ -240,7 +258,7 @@ export default function DashboardPage() {
       title: 'Customer Expectations',
       component: (
         <div className="space-y-3">
-          <AnimatedText variant="h3" className="text-black text-lg">Customer Expectations</AnimatedText>
+          <AnimatedText variant="h3" className="text-black text-base sm:text-lg">Customer Expectations</AnimatedText>
           <div className="space-y-3">
             <AnimatedTextarea
               label="Performance"
@@ -304,18 +322,18 @@ export default function DashboardPage() {
 
   return (
     <AnimatedBackground variant="dots">
-      <div className="min-h-screen py-4">
+      <div className="min-h-screen py-2 sm:py-4">
         {uploadSuccess && (
           <motion.div
             initial={{ opacity: 0, y: -20 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -20 }}
-            className="w-full max-w-4xl mx-auto px-4 mb-3"
+            className="w-full max-w-4xl mx-auto px-2 sm:px-4 mb-2 sm:mb-3"
           >
-            <div className="bg-green-50 border border-green-200 text-green-800 px-3 py-2 rounded-lg shadow-sm flex items-center justify-between text-sm">
-              <div className="flex items-center">
+            <div className="bg-green-50 border border-green-200 text-green-800 px-2 sm:px-3 py-2 rounded-lg shadow-sm flex items-center justify-between text-xs sm:text-sm">
+              <div className="flex items-center flex-1 min-w-0">
                 <motion.svg
-                  className="w-5 h-5 text-green-600 mr-2"
+                  className="w-4 h-4 sm:w-5 sm:h-5 text-green-600 mr-2 flex-shrink-0"
                   fill="none"
                   stroke="currentColor"
                   viewBox="0 0 24 24"
@@ -329,15 +347,15 @@ export default function DashboardPage() {
                     d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
                   />
                 </motion.svg>
-                <span className="font-medium">{uploadSuccess}</span>
+                <span className="font-medium truncate">{uploadSuccess}</span>
               </div>
               <button
                 onClick={() => setUploadSuccess(null)}
-                className="text-green-600 hover:text-green-800 ml-4 transition-colors"
+                className="text-green-600 hover:text-green-800 ml-2 sm:ml-4 transition-colors flex-shrink-0"
                 aria-label="Dismiss"
               >
                 <svg
-                  className="w-5 h-5"
+                  className="w-4 h-4 sm:w-5 sm:h-5"
                   fill="none"
                   stroke="currentColor"
                   viewBox="0 0 24 24"
@@ -356,7 +374,10 @@ export default function DashboardPage() {
         <Wizard 
           steps={steps} 
           currentStep={wizardStep}
-          onStepChange={setWizardStep}
+          onStepChange={(step) => {
+            console.log('Wizard step changed to:', step)
+            setWizardStep(step)
+          }}
         />
       </div>
     </AnimatedBackground>

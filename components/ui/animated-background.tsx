@@ -1,6 +1,7 @@
 'use client'
 
 import { motion } from 'framer-motion'
+import { cn } from '@/lib/utils'
 
 interface AnimatedBackgroundProps {
   variant?: 'gradient' | 'grid' | 'dots' | 'beams' | 'professional' | 'mesh' | 'shimmer' | 'lightning'
@@ -15,7 +16,7 @@ export function AnimatedBackground({
 }: AnimatedBackgroundProps) {
   if (variant === 'gradient') {
     return (
-      <div className={`relative min-h-screen overflow-hidden ${className}`}>
+      <div className={cn('relative min-h-screen overflow-hidden', className)}>
         <motion.div
           className="absolute inset-0 bg-gradient-to-br from-blue-50 via-purple-50 to-pink-50"
           animate={{
@@ -39,7 +40,7 @@ export function AnimatedBackground({
 
   if (variant === 'grid') {
     return (
-      <div className={`relative min-h-screen ${className}`}>
+      <div className={cn('relative min-h-screen', className)}>
         <div className="absolute inset-0 bg-white">
           <div className="absolute inset-0 bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:24px_24px]" />
         </div>
@@ -61,7 +62,7 @@ export function AnimatedBackground({
 
   if (variant === 'dots') {
     return (
-      <div className={`relative min-h-screen overflow-hidden ${className}`}>
+      <div className={cn('relative min-h-screen overflow-hidden', className)}>
         {/* Base gradient background */}
         <div className="absolute inset-0 bg-gradient-to-br from-slate-50 via-blue-50/30 to-indigo-50" />
         
@@ -161,7 +162,7 @@ export function AnimatedBackground({
 
   if (variant === 'professional') {
     return (
-      <div className={`relative min-h-screen overflow-hidden ${className}`}>
+      <div className={cn('relative min-h-screen overflow-hidden', className)}>
         {/* Base gradient */}
         <div className="absolute inset-0 bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50" />
         
@@ -228,7 +229,7 @@ export function AnimatedBackground({
 
   if (variant === 'mesh') {
     return (
-      <div className={`relative min-h-screen overflow-hidden ${className}`}>
+      <div className={cn('relative min-h-screen overflow-hidden', className)}>
         <div className="absolute inset-0 bg-gradient-to-br from-slate-900 via-blue-900 to-indigo-900" />
         <motion.div
           className="absolute inset-0"
@@ -256,7 +257,7 @@ export function AnimatedBackground({
 
   if (variant === 'shimmer') {
     return (
-      <div className={`relative min-h-screen overflow-hidden ${className}`}>
+      <div className={cn('relative min-h-screen overflow-hidden', className)}>
         <div className="absolute inset-0 bg-gradient-to-br from-slate-50 via-blue-50/50 to-indigo-50" />
         <motion.div
           className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent"
@@ -277,7 +278,7 @@ export function AnimatedBackground({
 
   if (variant === 'lightning') {
     return (
-      <div className={`relative min-h-screen overflow-hidden ${className}`}>
+      <div className={cn('relative min-h-screen overflow-hidden', className)}>
         {/* Base dark gradient */}
         <div className="absolute inset-0 bg-gradient-to-b from-slate-900 via-slate-800 to-slate-900" />
         
@@ -365,7 +366,7 @@ export function AnimatedBackground({
 
   // beams variant
   return (
-    <div className={`relative min-h-screen overflow-hidden ${className}`}>
+    <div className={cn('relative min-h-screen overflow-hidden', className)}>
       <div className="absolute inset-0 bg-white">
         {[...Array(3)].map((_, i) => (
           <motion.div

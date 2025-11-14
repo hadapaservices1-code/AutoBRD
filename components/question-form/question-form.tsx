@@ -52,10 +52,18 @@ export function QuestionForm({ questions, onSubmit, isLoading }: QuestionFormPro
   })
 
   const onFormSubmit = async (data: { responses: Array<{ question_id: string; response: string }> }) => {
+    console.log('QuestionForm onFormSubmit called with', data.responses.length, 'responses')
     const responsesMap = Object.fromEntries(
       data.responses.map(r => [r.question_id, r.response])
     )
-    await onSubmit(responsesMap)
+    console.log('Calling onSubmit with responsesMap:', Object.keys(responsesMap).length, 'keys')
+    try {
+      await onSubmit(responsesMap)
+      console.log('onSubmit completed successfully')
+    } catch (error) {
+      console.error('onSubmit error:', error)
+      throw error
+    }
   }
 
   return (
@@ -85,7 +93,7 @@ export function QuestionForm({ questions, onSubmit, isLoading }: QuestionFormPro
               exit={{ opacity: 0, y: -20 }}
               transition={{ delay: index * 0.1, duration: 0.3 }}
             >
-              <AnimatedCard className="p-4 sm:p-5" hover={true}>
+              <AnimatedCard className="p-3 sm:p-4 md:p-5" hover={true}>
                 <input
                   type="hidden"
                   {...register(`responses.${index}.question_id`)}
@@ -93,15 +101,15 @@ export function QuestionForm({ questions, onSubmit, isLoading }: QuestionFormPro
                 />
                 
                 {/* Question Header */}
-                <div className="flex items-start justify-between mb-3">
-                  <div className="flex-1">
+                <div className="flex items-start justify-between mb-3 flex-col sm:flex-row sm:gap-2">
+                  <div className="flex-1 min-w-0 w-full sm:w-auto">
                     <div className="flex items-center gap-2 mb-2 flex-wrap">
-                      <span className="text-lg font-semibold text-gray-900">
+                      <span className="text-base sm:text-lg font-semibold text-gray-900">
                         Q{index + 1}
                       </span>
                       {question.priority && (
                         <motion.span
-                          className={`px-2 py-0.5 text-xs font-medium rounded border ${getPriorityColor(question.priority)}`}
+                          className={`px-1.5 sm:px-2 py-0.5 text-[10px] sm:text-xs font-medium rounded border ${getPriorityColor(question.priority)}`}
                           whileHover={{ scale: 1.05 }}
                         >
                           {question.priority.toUpperCase()} Priority
@@ -109,14 +117,14 @@ export function QuestionForm({ questions, onSubmit, isLoading }: QuestionFormPro
                       )}
                       {question.category && (
                         <motion.span
-                          className={`px-2 py-0.5 text-xs font-medium rounded ${getCategoryColor(question.category)}`}
+                          className={`px-1.5 sm:px-2 py-0.5 text-[10px] sm:text-xs font-medium rounded ${getCategoryColor(question.category)}`}
                           whileHover={{ scale: 1.05 }}
                         >
                           {question.category}
                         </motion.span>
                       )}
                     </div>
-                    <AnimatedText variant="p" className="text-gray-900 font-medium mb-2">
+                    <AnimatedText variant="p" className="text-gray-900 font-medium mb-2 text-sm sm:text-base">
                       {question.question}
                     </AnimatedText>
                     {question.context && (

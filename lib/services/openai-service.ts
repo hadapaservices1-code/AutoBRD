@@ -119,6 +119,8 @@ export async function callOpenAI(
         ],
         temperature,
         max_tokens: 8000, // Increased for detailed enterprise analysis
+      }, {
+        timeout: 120000, // 2 minute timeout for the entire request
       })
 
       // Log if we used a fallback model

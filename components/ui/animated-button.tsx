@@ -40,6 +40,10 @@ export const AnimatedButton = forwardRef<HTMLButtonElement, AnimatedButtonProps>
           transition: { duration: 0.1 }
         } : {}}
         disabled={disabled}
+        style={{
+          // Allow CSS to override Framer Motion transforms when needed
+          ...props.style,
+        }}
         {...props}
       >
         <motion.span
